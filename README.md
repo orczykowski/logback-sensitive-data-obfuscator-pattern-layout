@@ -22,8 +22,8 @@ This library provides a drop-in Logback layout that intercepts log messages and 
 
 ## Requirements
 
-- Java 25 or higher
-- Logback Classic 1.5.x or higher
+- Java 25 (LTS) or higher
+- Logback Classic 1.5.x or higher (tested with 1.6.x)
 
 ## Installation
 
@@ -33,14 +33,14 @@ This library provides a drop-in Logback layout that intercepts log messages and 
 <dependency>
     <groupId>io.github.orczykowski</groupId>
     <artifactId>logback-sensitive-data-obfuscator-pattern-layout</artifactId>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
 </dependency>
 ```
 
 ### Gradle
 
 ```groovy
-implementation 'io.github.orczykowski:logback-sensitive-data-obfuscator-pattern-layout:2.0.0'
+implementation 'io.github.orczykowski:logback-sensitive-data-obfuscator-pattern-layout:2.1.0'
 ```
 
 ## Masking Strategies
@@ -194,6 +194,8 @@ The `[PROPERTY_NAME]` placeholder is replaced with each declared field name. The
 
 Regular expressions used for pattern matching are protected against **Regular Expression Denial of Service (ReDoS)** attacks. Each regex evaluation is guarded by a configurable timeout (default: 500ms). If a regex takes longer than the allowed time (e.g., due to catastrophic backtracking on malicious input), a `RegexProcessingTimeoutException` is thrown, preventing the regex engine from hanging your application.
 
+The time budget is measured with the monotonic `System.nanoTime()` clock rather than `System.currentTimeMillis()`. This means the timeout is immune to wall-clock adjustments (NTP synchronization, manual clock changes, leap seconds), which could otherwise cause a regex evaluation to be aborted prematurely or never time out at all.
+
 ```xml
 <!-- Increase timeout for complex log messages -->
 <regexTimeoutMillis>1000</regexTimeoutMillis>
@@ -221,6 +223,16 @@ Here is a non-exhaustive list of fields you should consider masking:
 - Run tests: `mvn test`
 - Run mutation tests: `mvn test-compile org.pitest:pitest-maven:mutationCoverage`
 - Build: `mvn install`
+
+## Changelog
+
+### 2.1.0
+- Regex timeout is now measured with the monotonic `System.nanoTime()` clock instead of `System.currentTimeMillis()` — no more false timeouts or missed timeouts when the system clock jumps.
+- Upgraded dependencies: Logback Classic 1.6.10, JUnit 6.1.3, and the Maven build plugins.
+
+### 2.0.0
+- Java 25 baseline.
+- Regex timeout protection against ReDoS (`regexTimeoutMillis`).
 
 ## Support
 
